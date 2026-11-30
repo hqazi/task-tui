@@ -62,6 +62,15 @@ Focus is a virtual list pinned to the top of the sidebar. It collects every task
 - Stars are never cleared automatically. A task leaves Focus when you unstar it, or on the day after you complete it. Completed tasks remain visible, struck through, for the rest of that day.
 - The header shows today's date and progress, for example `FOCUS · Thu 26 Nov · 2/4`.
 
+### Pinning Focus
+
+Press `p` to pin Focus, so your priorities stay on screen while you work in any list. Press `p` again to unpin. The setting is saved in the data file.
+
+![Focus pinned beside the Work list](docs/screenshots/pinned-focus.png)
+
+- On wide terminals (110 columns or more) Focus becomes a third column on the right. On narrower ones it sits above the selected list, sized to fit its tasks and never taking more than about 40% of the height.
+- While pinned, Focus leaves the sidebar. Press `F` to move into the panel (pinning it first if needed), and `F` or `esc` to go back where you were. All the usual Focus keys work there, and `enter` jumps to a task in its list with the panel still visible.
+
 ## Search
 
 Press `/` to search the current list. Press `tab` inside the search popup to switch between the current list and all lists, and `enter` to jump to the selected task.
@@ -86,6 +95,7 @@ The in-app help (`?`) lists the same bindings.
 | `D` | Delete list (always asks for confirmation) |
 | `shift+up` / `shift+down` | Move list up / down |
 | `v` | Hide or show list |
+| `p` / `F` | Pin Focus / go to the pinned Focus panel |
 | `enter` on "Hidden (n)" | Expand or collapse the hidden section |
 | `?` | Help |
 | `q` | Quit |
@@ -106,6 +116,7 @@ The in-app help (`?`) lists the same bindings.
 | `d` / `space` | Toggle done (also completes all subtasks) |
 | `D` | Delete task (asks if it has subtasks) |
 | `f` | Star or unstar for Focus |
+| `p` / `F` | Pin Focus / go to the pinned Focus panel |
 | `h` | Hide or show completed tasks |
 | `C` | Clear completed tasks (asks for confirmation) |
 | `m` | Move to another list |
@@ -134,7 +145,9 @@ The in-app help (`?`) lists the same bindings.
 | `D` | Delete task |
 | `m` | Move to another list |
 | `/` | Search |
-| `esc` | Back to sidebar |
+| `p` | Pin or unpin Focus |
+| `F` | Move into or out of the pinned Focus panel |
+| `esc` | Back to sidebar (or, when pinned, to the previous pane) |
 | `?` | Help |
 | `q` | Quit |
 

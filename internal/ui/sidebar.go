@@ -15,6 +15,7 @@ const (
 	itemList
 	itemHiddenToggle
 	itemHiddenList
+	itemNone // nothing selectable (Focus pinned and no lists)
 )
 
 const (
@@ -35,7 +36,10 @@ type sidebarItem struct {
 // sidebarItems builds the selectable rows: Focus, visible lists, the
 // "Hidden (n)" toggle (only when n > 0) and, when expanded, the hidden lists.
 func (m Model) sidebarItems() []sidebarItem {
-	items := []sidebarItem{{key: keyFocus, kind: itemFocus, label: "Focus", count: m.focusOpenCount()}}
+	var items []sidebarItem
+	if !m.pinned() { // a pinned Focus has its own panel
+		items = append(items, sidebarItem{key: keyFocus, kind: itemFocus, label: "Focus", count: m.focusOpenCount()})
+	}
 	var hidden []sidebarItem
 	for _, l := range m.store.Lists {
 		it := sidebarItem{key: "list:" + l.ID, kind: itemList, listID: l.ID, label: l.Name, count: l.OpenCount()}
@@ -75,11 +79,15 @@ func (m Model) sidebarIndex(items []sidebarItem) int {
 	return -1
 }
 
-// selectedItem returns the selected sidebar item (falling back to Focus).
+// selectedItem returns the selected sidebar item, falling back to the first
+// one (Focus, unless it is pinned).
 func (m Model) selectedItem() sidebarItem {
 	items := m.sidebarItems()
 	if i := m.sidebarIndex(items); i >= 0 {
 		return items[i]
+	}
+	if len(items) == 0 {
+		return sidebarItem{kind: itemNone}
 	}
 	return items[0]
 }

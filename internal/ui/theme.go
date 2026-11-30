@@ -33,6 +33,9 @@ type theme struct {
 	icons icons
 
 	paneActive, paneIdle lipgloss.Style
+	paneFocus            lipgloss.Style // pinned Focus panel, active
+	focusTitle           lipgloss.Style
+	focusTitleIdle       lipgloss.Style
 	title, titleIdle     lipgloss.Style
 	row, rowSel          lipgloss.Style
 	rowDim, rowDimSel    lipgloss.Style
@@ -61,6 +64,9 @@ func newTheme(ascii bool) theme {
 	t.paneIdle = border(colSurface)
 	t.title = lipgloss.NewStyle().Bold(true).Foreground(colMauve)
 	t.titleIdle = lipgloss.NewStyle().Bold(true).Foreground(colOverlay)
+	t.paneFocus = border(colYellow)
+	t.focusTitle = lipgloss.NewStyle().Bold(true).Foreground(colYellow)
+	t.focusTitleIdle = lipgloss.NewStyle().Foreground(colYellow)
 
 	sel := func(s lipgloss.Style) lipgloss.Style { return s.Background(colSurface) }
 	t.row = lipgloss.NewStyle().Foreground(colText)

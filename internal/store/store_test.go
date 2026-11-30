@@ -113,7 +113,7 @@ func TestFileFormat(t *testing.T) {
 	}
 	data, _ := os.ReadFile(path)
 	text := string(data)
-	for _, want := range []string{`"version": 1`, `"focusOrder"`, `"doneAt": null`, "\n  "} {
+	for _, want := range []string{`"version": 1`, `"focusOrder"`, `"doneAt": null`, `"pinFocus": false`, "\n  "} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in\n%s", want, text)
 		}

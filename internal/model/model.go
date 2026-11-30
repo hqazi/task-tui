@@ -29,6 +29,14 @@ type Store struct {
 	Version    int      `json:"version"`
 	Lists      []*List  `json:"lists"`
 	FocusOrder []string `json:"focusOrder"`
+	Settings   Settings `json:"settings"`
+}
+
+// Settings holds user preferences that are saved with the data file.
+type Settings struct {
+	// PinFocus keeps the Focus view on screen as its own panel, beside or
+	// above the selected list, instead of as an entry in the sidebar.
+	PinFocus bool `json:"pinFocus"`
 }
 
 // List is a named collection of tasks.

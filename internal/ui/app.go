@@ -35,6 +35,7 @@ type pane int
 const (
 	paneSidebar pane = iota
 	paneTasks
+	paneFocus // the pinned Focus panel
 )
 
 // SaveFunc persists the store to path. main passes store.Save.
@@ -70,6 +71,7 @@ type Model struct {
 	focusSel  string
 	focusLast int
 	focusOff  int
+	focusBack pane // pane to return to when leaving the pinned Focus panel
 
 	input   inputState   // valid in modeInput
 	confirm confirmState // valid in modeConfirm
@@ -140,10 +142,16 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		switch {
 		case key.Matches(msg, m.keys.Help):
 			m.mode = modeHelp
+		case key.Matches(msg, m.keys.Pin):
+			m = m.togglePin()
+		case key.Matches(msg, m.keys.FocusPane):
+			m = m.toggleFocusPane()
 		case m.pane == paneSidebar && key.Matches(msg, m.keys.Tab):
 			m.pane = paneTasks
 		case m.pane == paneSidebar:
 			m = m.updateSidebar(msg)
+		case m.pane == paneFocus:
+			m = m.updateFocus(msg)
 		default:
 			m = m.updateTasks(msg)
 		}
@@ -154,6 +162,9 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 func (m Model) updateSidebar(msg tea.KeyMsg) Model {
 	items := m.sidebarItems()
 	idx := m.sidebarIndex(items)
+	if len(items) == 0 {
+		return m.updateListAction(msg, items, idx)
+	}
 	k := m.keys
 	switch {
 	case key.Matches(msg, k.Up):
@@ -213,12 +224,16 @@ func (m Model) bodyRows(h int) int { return max(h-3, 1) }
 func (m Model) settle() Model {
 	items := m.sidebarItems()
 	idx := m.sidebarIndex(items)
-	if idx < 0 {
+	if idx < 0 && len(items) > 0 {
 		idx = 0
 		m.sideSel = items[0].key
 	}
-	n := m.bodyRows(max(m.h-1, 1))
-	m.sideOff = scrollTo(m.sideOff, idx, n, len(items))
+	l := m.layout()
+	m.sideOff = scrollTo(m.sideOff, max(idx, 0), m.bodyRows(l.bodyH), len(items))
+	if m.pane == paneFocus && !m.pinned() {
+		m.pane = paneTasks
+	}
+	n := m.bodyRows(l.taskH)
 
 	rows := m.rows()
 	if ti := m.taskIndex(rows); ti >= 0 {
@@ -233,7 +248,7 @@ func (m Model) settle() Model {
 	if fi := m.focusIndex(es); fi >= 0 {
 		m.focusSel = es[fi].Task.ID
 		m.focusLast = fi
-		m.focusOff = scrollTo(m.focusOff, fi, n, len(es))
+		m.focusOff = scrollTo(m.focusOff, fi, m.bodyRows(m.focusRowsH(l)), len(es))
 	} else {
 		m.focusSel, m.focusLast, m.focusOff = "", 0, 0
 	}
@@ -290,17 +305,5 @@ func (m Model) view() string {
 	if m.h < 3 { // no room for a bordered pane
 		return m.renderHintBar()
 	}
-	bodyH := m.h - 1
-	var body string
-	if m.w < 40 { // too narrow for two panes: show only the active one
-		if m.pane == paneSidebar {
-			body = m.renderSidebar(m.w, bodyH)
-		} else {
-			body = m.renderTasks(m.w, bodyH)
-		}
-	} else {
-		sw := min(max(m.w/4, 18), 30)
-		body = lipgloss.JoinHorizontal(lipgloss.Top, m.renderSidebar(sw, bodyH), m.renderTasks(m.w-sw, bodyH))
-	}
-	return lipgloss.JoinVertical(lipgloss.Left, body, m.renderHintBar())
+	return lipgloss.JoinVertical(lipgloss.Left, m.renderBody(), m.renderHintBar())
 }
