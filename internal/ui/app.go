@@ -144,6 +144,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.mode = modeHelp
 		case key.Matches(msg, m.keys.Pin):
 			m = m.togglePin()
+		case key.Matches(msg, m.keys.PinPos):
+			m = m.moveFocusPanel()
 		case key.Matches(msg, m.keys.FocusPane):
 			m = m.toggleFocusPane()
 		case m.pane == paneSidebar && key.Matches(msg, m.keys.Tab):

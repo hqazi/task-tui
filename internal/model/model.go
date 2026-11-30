@@ -37,7 +37,17 @@ type Settings struct {
 	// PinFocus keeps the Focus view on screen as its own panel, beside or
 	// above the selected list, instead of as an entry in the sidebar.
 	PinFocus bool `json:"pinFocus"`
+	// FocusPosition places the pinned panel: FocusSide, FocusTop, or empty
+	// for automatic (side on wide terminals, top otherwise).
+	FocusPosition string `json:"focusPosition,omitempty"`
 }
+
+// Values of Settings.FocusPosition.
+const (
+	FocusAuto = ""
+	FocusSide = "side"
+	FocusTop  = "top"
+)
 
 // List is a named collection of tasks.
 type List struct {

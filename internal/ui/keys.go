@@ -23,7 +23,7 @@ type keyMap struct {
 
 	// Focus view.
 	Jump, Unstar, FocusEdit key.Binding
-	Pin, FocusPane          key.Binding
+	Pin, PinPos, FocusPane  key.Binding
 
 	// Move picker and search.
 	Move, Search key.Binding
@@ -68,6 +68,7 @@ func newKeyMap() keyMap {
 		Unstar:    key.NewBinding(key.WithKeys("f"), key.WithHelp("f", "unstar")),
 		FocusEdit: key.NewBinding(key.WithKeys("e"), key.WithHelp("e", "edit")),
 		Pin:       key.NewBinding(key.WithKeys("p"), key.WithHelp("p", "pin focus")),
+		PinPos:    key.NewBinding(key.WithKeys("P"), key.WithHelp("P", "focus side/top")),
 		FocusPane: key.NewBinding(key.WithKeys("F"), key.WithHelp("F", "go to focus")),
 
 		Move:   key.NewBinding(key.WithKeys("m"), key.WithHelp("m", "move to list")),

@@ -50,7 +50,7 @@ func (m Model) helpGroups() []helpGroup {
 		{"Navigation", []key.Binding{k.Up, k.Tab, k.Back}},
 		{"Tasks", []key.Binding{k.Add, k.AddEnd, k.AddChild, k.Edit, k.Toggle, k.Delete, k.Today, k.HideDone, k.ClearDone, k.Move, k.Search}},
 		{"Organise", []key.Binding{k.MoveUp, k.MoveDown, k.Indent, k.Outdent, k.Left, k.Right, k.CollapseAll, k.ExpandAll}},
-		{"Focus", []key.Binding{k.Pin, k.FocusPane, k.Jump, k.Unstar, k.MoveUp, k.MoveDown, k.Toggle, k.FocusEdit, k.Delete, k.Move, k.Search}},
+		{"Focus", []key.Binding{k.Pin, k.PinPos, k.FocusPane, k.Jump, k.Unstar, k.MoveUp, k.MoveDown, k.Toggle, k.FocusEdit, k.Delete, k.Move, k.Search}},
 		{"Sidebar", []key.Binding{k.Select, k.ListAdd, k.ListRename, k.ListDelete, k.ListUp, k.ListDown, k.ListHide}},
 		{"General", []key.Binding{k.Help, k.Quit}},
 	}

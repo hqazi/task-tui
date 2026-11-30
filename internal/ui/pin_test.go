@@ -119,3 +119,41 @@ func TestPinnedNoLists(t *testing.T) {
 		t.Fatalf("view:\n%s", v)
 	}
 }
+
+func TestFocusPositionSetting(t *testing.T) {
+	f := renderFixture(t, 130, 30, "p")
+	if !f.m.layout().focusRight {
+		t.Fatal("auto at 130 columns should be side")
+	}
+	f.keys("P")
+	if f.m.store.Settings.FocusPosition != "top" || f.m.layout().focusRight {
+		t.Fatalf("P from side: pos %q", f.m.store.Settings.FocusPosition)
+	}
+	if v := ansi.Strip(f.m.View()); !strings.Contains(strings.Split(v, "\n")[1], "FOCUS") {
+		t.Fatalf("top placement not drawn on top:\n%s", v)
+	}
+	f.keys("P")
+	if f.m.store.Settings.FocusPosition != "side" || !f.m.layout().focusRight {
+		t.Fatal("P from top should go back to side")
+	}
+
+	// Side is honoured below the automatic threshold, down to minSideW.
+	f.send(tea.WindowSizeMsg{Width: 90, Height: 30})
+	if !f.m.layout().focusRight {
+		t.Fatal("side position ignored at 90 columns")
+	}
+	f.send(tea.WindowSizeMsg{Width: 70, Height: 30})
+	if f.m.layout().focusRight || f.m.layout().focusH == 0 {
+		t.Fatal("side position should fall back to top when too narrow")
+	}
+
+	// P while unpinned pins as well.
+	g := renderFixture(t, 130, 30, "P")
+	if !g.m.pinned() || g.m.store.Settings.FocusPosition != "top" {
+		t.Fatalf("P unpinned: pinned %v pos %q", g.m.pinned(), g.m.store.Settings.FocusPosition)
+	}
+	g = renderFixture(t, 60, 20, "p", "P")
+	if !strings.Contains(g.m.status, "wider") {
+		t.Fatalf("status = %q", g.m.status)
+	}
+}

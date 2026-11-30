@@ -76,6 +76,7 @@ var renderStates = []struct {
 	{"search", []string{"tab", "/", "r", "e"}},
 	{"pinned", []string{"p", "tab"}},
 	{"pinned-focus", []string{"p", "F", "e"}},
+	{"pinned-moved", []string{"p", "P", "tab"}},
 }
 
 func TestViewFitsTerminal(t *testing.T) {

@@ -68,7 +68,8 @@ Press `p` to pin Focus, so your priorities stay on screen while you work in any 
 
 ![Focus pinned beside the Work list](docs/screenshots/pinned-focus.png)
 
-- On wide terminals (110 columns or more) Focus becomes a third column on the right. On narrower ones it sits above the selected list, sized to fit its tasks and never taking more than about 40% of the height.
+- By default, Focus becomes a third column on the right on wide terminals (110 columns or more). On narrower ones it sits above the selected list, sized to fit its tasks and never taking more than about 40% of the height.
+- Press `P` to move the panel between the side and the top. Your choice is saved and overrides the automatic placement. The side position needs at least 80 columns, and falls back to the top on narrower terminals.
 - While pinned, Focus leaves the sidebar. Press `F` to move into the panel (pinning it first if needed), and `F` or `esc` to go back where you were. All the usual Focus keys work there, and `enter` jumps to a task in its list with the panel still visible.
 
 ## Search
@@ -146,6 +147,7 @@ The in-app help (`?`) lists the same bindings.
 | `m` | Move to another list |
 | `/` | Search |
 | `p` | Pin or unpin Focus |
+| `P` | Move the pinned Focus panel between the side and the top |
 | `F` | Move into or out of the pinned Focus panel |
 | `esc` | Back to sidebar (or, when pinned, to the previous pane) |
 | `?` | Help |

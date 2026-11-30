@@ -75,7 +75,7 @@ A good-looking terminal task manager built around lists, nested tasks, and a dai
 - `Enter`/`g` on a task in Focus jumps to it in its home list.
 - Stars **never clear automatically**. A task is unstarred manually, or it drops out of Focus **the day after it was completed** (done tasks stay visible and struck through for the rest of the day they were finished).
 - The header shows today's date and progress, for example `FOCUS · Thu 26 Nov · 2/5`.
-- **Pinning** (`p`, saved as `settings.pinFocus`): Focus becomes its own always-visible panel and leaves the sidebar. It is a right-hand column at 110+ columns, and otherwise stacked above the list pane (at most ~40% of the height). `F` moves into or out of the panel; `esc` returns to the previous pane.
+- **Pinning** (`p`, saved as `settings.pinFocus`): Focus becomes its own always-visible panel and leaves the sidebar. It is a right-hand column at 110+ columns, and otherwise stacked above the list pane (at most ~40% of the height). `P` overrides the automatic placement, flipping between side and top (saved as `settings.focusPosition`; side needs 80+ columns). `F` moves into or out of the panel; `esc` returns to the previous pane.
 
 ## 7. Storage
 - A single JSON file at `$XDG_DATA_HOME/task-tui/tasks.json`, which falls back to `~/.local/share/task-tui/tasks.json`.
