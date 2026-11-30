@@ -4,12 +4,15 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+
+	"github.com/hqazi/task-tui/internal/model"
 )
 
 // Layout thresholds, in terminal cells.
 const (
 	minTwoPaneW   = 40  // below this only the active pane is drawn
-	minThreeColW  = 110 // from this width a pinned Focus gets its own column
+	minThreeColW  = 110 // automatic placement puts Focus at the side from here
+	minSideW      = 80  // narrowest terminal that fits Focus at the side at all
 	minStackedFoc = 4   // smallest pinned Focus panel worth drawing when stacked
 	minStackedTsk = 6   // the list below a stacked Focus keeps at least this
 )
@@ -44,9 +47,9 @@ func (m Model) layout() layout {
 	if !m.pinned() {
 		return l
 	}
-	if m.w >= minThreeColW {
+	if m.focusOnSide() {
 		l.focusRight = true
-		l.focusW = min(max(rest*2/5, 34), 56)
+		l.focusW = min(max(rest*2/5, min(34, rest/2)), 56)
 		l.taskW = rest - l.focusW
 		l.focusH = l.bodyH
 		return l
@@ -65,6 +68,37 @@ func (m Model) layout() layout {
 	l.focusW, l.focusH = rest, fh
 	l.taskH = l.bodyH - fh
 	return l
+}
+
+// focusOnSide reports whether the pinned panel goes in a right-hand column,
+// from the saved position and the terminal width. A side position on a
+// terminal too narrow for three columns falls back to the top.
+func (m Model) focusOnSide() bool {
+	switch m.store.Settings.FocusPosition {
+	case model.FocusSide:
+		return m.w >= minSideW
+	case model.FocusTop:
+		return false
+	}
+	return m.w >= minThreeColW
+}
+
+// moveFocusPanel flips the pinned panel between the side and the top,
+// pinning it first if needed, and saves the choice.
+func (m Model) moveFocusPanel() Model {
+	if !m.pinned() {
+		m = m.togglePin()
+	}
+	pos := model.FocusSide
+	if m.focusOnSide() {
+		pos = model.FocusTop
+	}
+	m.store.Settings.FocusPosition = pos
+	m.save()
+	if pos == model.FocusSide && m.w < minSideW {
+		m.status = "Focus will move to the side when the terminal is wider"
+	}
+	return m
 }
 
 // focusRowsH is the outer height the Focus view is drawn at, pinned or not.
