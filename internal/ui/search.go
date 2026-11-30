@@ -51,7 +51,7 @@ func (m Model) startSearch() Model {
 	ti.Prompt = ""
 	ti.Cursor.SetMode(cursor.CursorStatic)
 	ti.Focus()
-	m.search = searchState{ti: ti, allLists: m.currentList() == nil}
+	m.search = searchState{ti: ti, allLists: m.inFocus() || m.currentList() == nil}
 	m.mode = modeSearch
 	return m
 }

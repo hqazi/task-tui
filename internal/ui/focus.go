@@ -12,8 +12,14 @@ import (
 	"github.com/hqazi/task-tui/internal/model"
 )
 
-// inFocus reports whether the task pane is showing the Focus view.
-func (m Model) inFocus() bool { return m.selectedItem().kind == itemFocus }
+// inFocus reports whether Focus keys apply: the pinned Focus panel is active,
+// or the task pane is showing the (unpinned) Focus view.
+func (m Model) inFocus() bool {
+	if m.pinned() {
+		return m.pane == paneFocus
+	}
+	return m.selectedItem().kind == itemFocus
+}
 
 // focusIndex returns the index of the selected entry. If the selected task
 // dropped out of Focus the cursor stays at the last known index, clamped.
@@ -33,7 +39,11 @@ func (m Model) focusIndex(es []model.FocusEntry) int {
 func (m Model) updateFocus(msg tea.KeyMsg) Model {
 	k := m.keys
 	if key.Matches(msg, k.Back) {
-		m.pane = paneSidebar
+		if m.pane == paneFocus {
+			m.pane = m.focusBack
+		} else {
+			m.pane = paneSidebar
+		}
 		return m
 	}
 	if key.Matches(msg, k.Search) {
@@ -147,16 +157,23 @@ func (m Model) renderFocus(title lipgloss.Style, w, h int, active bool) []string
 		}
 	}
 	head := fmt.Sprintf(" FOCUS · %s · %d/%d", m.now().Format("Mon 2 Jan"), done, len(es))
+	if m.pinned() {
+		head = " " + m.theme.icons.Star + head
+	}
 	lines := []string{title.Render(ansi.Truncate(head, w, m.theme.icons.Ellipsis))}
 	if len(es) == 0 {
-		return append(lines, "", m.theme.muted.Render(ansi.Truncate(" No tasks for today — press f on any task to star it", w, m.theme.icons.Ellipsis)))
+		msg := " No tasks for today — press f on any task to star it"
+		if m.pinned() && h < 5 {
+			return append(lines, m.theme.muted.Render(ansi.Truncate(msg, w, m.theme.icons.Ellipsis)))
+		}
+		return append(lines, "", m.theme.muted.Render(ansi.Truncate(msg, w, m.theme.icons.Ellipsis)))
 	}
 	sel := m.focusIndex(es)
 	n := m.bodyRows(h)
 	off := scrollTo(m.focusOff, sel, n, len(es))
 	for i := off; i < len(es) && i < off+n; i++ {
 		e := es[i]
-		if m.mode == modeInput && m.input.at.inline && m.input.at.editID == e.Task.ID {
+		if m.mode == modeInput && m.input.at.inline && m.input.at.focus && m.input.at.editID == e.Task.ID {
 			lines = append(lines, m.renderInputRow(m.focusPrefix(e.Task), w))
 			continue
 		}

@@ -21,6 +21,7 @@ type inputAt struct {
 	editID  string
 	afterID string
 	depth   int
+	focus   bool // editID is being edited from the Focus view
 }
 
 // inputState is a reusable single-line text input. onSubmit receives the

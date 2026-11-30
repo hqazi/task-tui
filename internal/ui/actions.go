@@ -135,7 +135,7 @@ func (m Model) startAdd(l *model.List, ref *model.Task, kind addKind) Model {
 
 func (m Model) startEdit(t *model.Task) Model {
 	id := t.ID
-	return m.startInput("edit", t.Text, inputAt{inline: true, editID: id}, func(m Model, text string) Model {
+	return m.startInput("edit", t.Text, inputAt{inline: true, editID: id, focus: m.inFocus()}, func(m Model, text string) Model {
 		if err := m.store.EditTask(id, text); err != nil {
 			m.status = err.Error()
 			return m

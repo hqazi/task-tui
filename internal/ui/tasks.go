@@ -125,6 +125,8 @@ func (m Model) renderTasks(w, h int) string {
 		lines = m.renderFocus(title, inner, h, active)
 	case itemHiddenToggle:
 		lines = append(lines, title.Render(" Hidden"), "", m.theme.muted.Render(" Select a hidden list (→ to expand)"))
+	case itemNone:
+		lines = append(lines, title.Render(" Tasks"), "", m.theme.muted.Render(ansi.Truncate(" No lists yet. Press n in the sidebar to create one.", inner, m.theme.icons.Ellipsis)))
 	default:
 		lines = append(lines, title.Render(ansi.Truncate(" "+it.label, inner, m.theme.icons.Ellipsis)))
 		rows := m.rows()
@@ -141,7 +143,7 @@ func (m Model) renderTasks(w, h int) string {
 		var body []string
 		focus := sel
 		for i, r := range rows {
-			if m.mode == modeInput && m.input.at.inline && m.input.at.editID == r.Task.ID {
+			if m.mode == modeInput && m.input.at.inline && !m.input.at.focus && m.input.at.editID == r.Task.ID {
 				focus = len(body)
 				body = append(body, m.renderInputRow(m.rowPrefix(r.Task, r.Depth), inner))
 				continue

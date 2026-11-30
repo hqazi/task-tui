@@ -21,12 +21,26 @@ func (m Model) hintBindings() []key.Binding {
 	case m.mode == modeSearch:
 		return []key.Binding{k.Up, k.Tab, k.Submit, k.Cancel}
 	case m.pane == paneSidebar:
-		return []key.Binding{k.Up, k.Tab, k.ListAdd, k.ListRename, k.ListDelete, k.ListUp, k.ListHide, k.Help, k.Quit}
+		return m.withPin([]key.Binding{k.Up, k.Tab, k.ListAdd, k.ListRename, k.ListDelete, k.ListUp, k.ListHide}, k.Help, k.Quit)
 	case m.inFocus():
-		return []key.Binding{k.Up, k.MoveUp, k.Toggle, k.FocusEdit, k.Unstar, k.Delete, k.Jump, k.Move, k.Search, k.Back, k.Help, k.Quit}
+		return m.withPin([]key.Binding{k.Up, k.MoveUp, k.Toggle, k.FocusEdit, k.Unstar, k.Delete, k.Jump, k.Move, k.Search, k.Back}, k.Help, k.Quit)
 	default:
-		return []key.Binding{k.Add, k.AddChild, k.Edit, k.Toggle, k.Today, k.Delete, k.Indent, k.Move, k.Search, k.Back, k.Help, k.Quit}
+		return m.withPin([]key.Binding{k.Add, k.AddChild, k.Edit, k.Toggle, k.Today, k.Delete, k.Indent, k.Move, k.Search, k.Back}, k.Help, k.Quit)
 	}
+}
+
+// withPin appends the pin hints (F only matters while Focus is pinned and
+// not already active), then the trailing bindings.
+func (m Model) withPin(bs []key.Binding, tail ...key.Binding) []key.Binding {
+	k := m.keys
+	pin := k.Pin
+	if m.pinned() {
+		pin.SetHelp("p", "unpin focus")
+		if m.pane != paneFocus {
+			bs = append(bs, k.FocusPane)
+		}
+	}
+	return append(append(bs, pin), tail...)
 }
 
 // helpGroups returns the sections shown in the ? overlay.
@@ -36,7 +50,7 @@ func (m Model) helpGroups() []helpGroup {
 		{"Navigation", []key.Binding{k.Up, k.Tab, k.Back}},
 		{"Tasks", []key.Binding{k.Add, k.AddEnd, k.AddChild, k.Edit, k.Toggle, k.Delete, k.Today, k.HideDone, k.ClearDone, k.Move, k.Search}},
 		{"Organise", []key.Binding{k.MoveUp, k.MoveDown, k.Indent, k.Outdent, k.Left, k.Right, k.CollapseAll, k.ExpandAll}},
-		{"Focus", []key.Binding{k.Jump, k.Unstar, k.MoveUp, k.MoveDown, k.Toggle, k.FocusEdit, k.Delete, k.Move, k.Search}},
+		{"Focus", []key.Binding{k.Pin, k.FocusPane, k.Jump, k.Unstar, k.MoveUp, k.MoveDown, k.Toggle, k.FocusEdit, k.Delete, k.Move, k.Search}},
 		{"Sidebar", []key.Binding{k.Select, k.ListAdd, k.ListRename, k.ListDelete, k.ListUp, k.ListDown, k.ListHide}},
 		{"General", []key.Binding{k.Help, k.Quit}},
 	}
@@ -107,7 +121,7 @@ func (m Model) renderHelp() string {
 	var blocks []string
 	for i, c := range cols {
 		if len(c) > availH {
-			c = append(c[:availH-1:availH-1], padRight(m.theme.muted.Render("  …"), cw))
+			c = append(c[:availH-1:availH-1], padRight(m.theme.muted.Render("  "+m.theme.icons.Ellipsis), cw))
 		}
 		st := lipgloss.NewStyle().Width(cw)
 		if i < len(cols)-1 {

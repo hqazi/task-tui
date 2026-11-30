@@ -74,11 +74,13 @@ var renderStates = []struct {
 	{"help", []string{"?"}},
 	{"picker", []string{"tab", "m"}},
 	{"search", []string{"tab", "/", "r", "e"}},
+	{"pinned", []string{"p", "tab"}},
+	{"pinned-focus", []string{"p", "F", "e"}},
 }
 
 func TestViewFitsTerminal(t *testing.T) {
 	for _, ascii := range []bool{false, true} {
-		for _, sz := range [][2]int{{100, 30}, {60, 20}, {40, 12}, {30, 10}} {
+		for _, sz := range [][2]int{{130, 30}, {100, 30}, {60, 20}, {40, 12}, {40, 6}, {30, 10}} {
 			for _, st := range renderStates {
 				f := renderFixture(t, sz[0], sz[1])
 				if ascii {
